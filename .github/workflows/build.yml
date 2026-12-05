@@ -60,7 +60,7 @@ jobs:
           Copy-Item launcher, runtime, vendor, src, public, node_modules -Destination release -Recurse
           Copy-Item native/build/keyboard.exe release/native/build/keyboard.exe
           Copy-Item package.json, package-lock.json -Destination release
-          Copy-Item Start.bat -Destination release
+          Copy-Item Start.bat, setup.js -Destination release
 
       - name: Upload Windows build
         uses: actions/upload-artifact@v6
