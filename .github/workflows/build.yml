@@ -1,0 +1,59 @@
+name: Build Windows Application
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js for building
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download portable Node.js runtime
+        shell: pwsh
+        run: |
+          $version = "v22.16.0"
+          $url = "https://nodejs.org/dist/$version/win-x64/node.exe"
+          New-Item -ItemType Directory -Force -Path runtime | Out-Null
+          Invoke-WebRequest $url -OutFile runtime/node.exe
+
+      - name: Download Cloudflare Tunnel
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path vendor/cloudflared | Out-Null
+          $url = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe"
+          Invoke-WebRequest $url -OutFile vendor/cloudflared/cloudflared.exe
+
+      - name: Install production dependencies
+        run: npm ci --omit=dev
+
+      - name: Set up MinGW
+        uses: egor-tensin/setup-mingw@v2
+
+      - name: Build native keyboard helper
+        shell: pwsh
+        run: |
+          cmake -S native -B native/build -G "MinGW Makefiles"
+          cmake --build native/build --config Release
+
+      - name: Prepare release folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Copy-Item launcher, runtime, vendor, native/build/keyboard.exe, src, public, package.json, package-lock.json -Destination release -Recurse
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Server-Windows
+          path: release/

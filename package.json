@@ -1,23 +1,24 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Remote keyboard server for Windows",
+  "main": "src/server/httpServer.js",
   "scripts": {
-    "start": "node src/server.js",
+    "start": "node src/server/httpServer.js",
     "dev": "nodemon src/server/httpServer.js",
+    "build:native": "cmake -S native -B native/build -G \"MinGW Makefiles\" && cmake --build native/build",
     "test": "vitest"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Krajzor/Server.git"
   },
-  "keywords": [],
+  "keywords": [
+    "remote-keyboard",
+    "windows",
+    "nodejs"
+  ],
   "type": "module",
-  "bugs": {
-    "url": "https://github.com/Krajzor/Server/issues"
-  },
-  "homepage": "https://github.com/Krajzor/Server#readme",
   "dependencies": {
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
