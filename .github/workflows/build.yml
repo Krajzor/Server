@@ -37,20 +37,19 @@ jobs:
       - name: Install production dependencies
         run: npm ci --omit=dev
 
-      - name: Set up MinGW
-        uses: egor-tensin/setup-mingw@v2
-
       - name: Build native keyboard helper
         shell: pwsh
         run: |
-          cmake -S native -B native/build -G "MinGW Makefiles"
+          cmake -S native -B native/build -G "Visual Studio 17 2022" -A x64
           cmake --build native/build --config Release
 
       - name: Prepare release folder
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path release | Out-Null
-          Copy-Item launcher, runtime, vendor, native/build/keyboard.exe, src, public, package.json, package-lock.json -Destination release -Recurse
+          New-Item -ItemType Directory -Force -Path release/native/build | Out-Null
+          Copy-Item launcher, runtime, vendor, src, public -Destination release -Recurse
+          Copy-Item native/build/Release/keyboard.exe release/native/build/keyboard.exe
+          Copy-Item package.json, package-lock.json -Destination release
 
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
