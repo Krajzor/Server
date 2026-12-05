@@ -37,18 +37,28 @@ jobs:
       - name: Install production dependencies
         run: npm ci --omit=dev
 
+      - name: Set up MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+
       - name: Build native keyboard helper
-        shell: pwsh
+        shell: msys2 {0}
         run: |
-          cmake -S native -B native/build -G "Visual Studio 17 2022" -A x64
-          cmake --build native/build --config Release
+          cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="-static"
+          cmake --build native/build
 
       - name: Prepare release folder
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path release/native/build | Out-Null
-          Copy-Item launcher, runtime, vendor, src, public -Destination release -Recurse
-          Copy-Item native/build/Release/keyboard.exe release/native/build/keyboard.exe
+          Copy-Item launcher, runtime, vendor, src, public, node_modules -Destination release -Recurse
+          Copy-Item native/build/keyboard.exe release/native/build/keyboard.exe
           Copy-Item package.json, package-lock.json -Destination release
 
       - name: Upload Windows build
